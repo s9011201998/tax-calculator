@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>退稅換算器（原價 vs 退稅後）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 20px; }
+    .box { max-width: 560px; margin: auto; border: 1px solid #ccc; border-radius: 14px; padding: 18px; }
+    label { display: block; margin-top: 12px; font-weight: 500; }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      font-size: 16px;
+    }
+    button { margin-top: 16px; }
+    .result { margin-top: 18px; line-height: 1.7; }
+    .big { font-size: 20px; font-weight: bold; }
+    .save { color: #0a7; font-weight: bold; }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>退稅換算器</h2>
+
+  <label>
+    商品原價（EUR）
+    <input id="money" type="number" step="0.01" placeholder="例如 300">
+  </label>
+
+  <label>
+    退稅方案
+    <select id="plan">
+      <option value="A">方案 A</option>
+      <option value="B">方案 B</option>
+    </select>
+  </label>
+
+  <label>
+    方案 A 退稅（%）
+    <input id="taxA" type="number" step="0.01" value="10">
+  </label>
+
+  <label>
+    方案 B 退稅（%）
+    <input id="taxB" type="number" step="0.01" value="12">
+  </label>
+
+  <label>
+    匯率（1 EUR = ? TWD）
+    <input id="rate" type="number" step="0.0001" value="37">
+  </label>
+
+  <button onclick="calc()">計算</button>
+
+  <div class="result" id="result"></div>
+</div>
+
+<script>
+function fmt(n) {
+  return n.toLocaleString("zh-Hant-TW", { maximumFractionDigits: 0 });
+}
+
+function calc() {
+  const money = Number(document.getElementById("money").value);
+  const rate  = Number(document.getElementById("rate").value);
+  const plan  = document.getElementById("plan").value;
+
+  const taxA = Number(document.getElementById("taxA").value);
+  const taxB = Number(document.getElementById("taxB").value);
+
+  const taxPercent = plan === "A" ? taxA : taxB;
+
+  if (money <= 0 || rate <= 0 || taxPercent < 0) {
+    alert("請確認輸入值");
+    return;
+  }
+
+  const originalTWD = money * rate;
+  const refundTWD   = money * (taxPercent / 100) * rate;
+  const finalTWD    = originalTWD - refundTWD;
+
+  document.getElementById("result").innerHTML = `
+    <div>原價：約 <b>NT$${fmt(originalTWD)}</b></div>
+    <div>退稅後實付：約 <b class="big">NT$${fmt(finalTWD)}</b></div>
+    <div class="save">省下：約 NT$${fmt(refundTWD)}</div>
+  `;
+}
+</script>
+
+</body>
+</html>
